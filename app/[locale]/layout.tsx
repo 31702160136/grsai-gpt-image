@@ -1,5 +1,4 @@
 import React from "react";
-import { ThemeProvider } from "@/components/theme-provider";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "./layout.css";
@@ -66,17 +65,10 @@ export default async function LocaleLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <div className="min-h-screen bg-gradient-to-br">
-            <div className=" bg h-[600px] absolute top-0 left-0 w-full z-0"></div>
-            <NextIntlClientProvider>{children}</NextIntlClientProvider>
-          </div>
-        </ThemeProvider>
+        <div className="min-h-screen bg-gradient-to-br">
+          <div className=" bg h-[600px] absolute top-0 left-0 w-full z-0"></div>
+          <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        </div>
         <Analytics />
       </body>
     </html>
