@@ -25,6 +25,11 @@ const isVideoModel = (model) => {
   return VIDEO_MODELS.includes(model);
 };
 
+const getTaskSources = (task) => {
+  if (Array.isArray(task?.srcs) && task.srcs.length > 0) return task.srcs;
+  return task?.src ? [task.src] : [];
+};
+
 // 单个任务项组件 - 使用memo优化，避免不必要的重新渲染
 const TaskItem = memo(
   ({
@@ -48,6 +53,7 @@ const TaskItem = memo(
     const displayErrorMessage =
       errorMessage || (image.error ? "生成结果加载失败" : "");
     const isLoadFailed = Boolean(image.src) && image.loadError && !image.error;
+    const sourceCount = getTaskSources(image).length;
 
     return (
       <div
@@ -235,6 +241,30 @@ const TaskItem = memo(
                 </div>
               )}
 
+            {sourceCount > 1 && !image.error && (
+              <div
+                className="absolute top-2 left-2 z-10 flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-sm pointer-events-none"
+                title={`该任务共生成 ${sourceCount} 张图片`}
+              >
+                <svg
+                  className="h-3.5 w-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <rect x="7" y="7" width="13" height="13" rx="2" strokeWidth={2} />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 16V6a2 2 0 0 1 2-2h10"
+                  />
+                </svg>
+                {sourceCount} 张
+              </div>
+            )}
+
             {/* 选择指示器 - 确保在所有图片上显示 */}
             {selectionMode && (
               <div className="absolute top-2 right-2 z-10 pointer-events-none">
@@ -273,6 +303,8 @@ const TaskItem = memo(
     return (
       prevProps.image.id === nextProps.image.id &&
       prevProps.image.src === nextProps.image.src &&
+      getTaskSources(prevProps.image).length ===
+        getTaskSources(nextProps.image).length &&
       prevProps.image.loaded === nextProps.image.loaded &&
       prevProps.image.error === nextProps.image.error &&
       prevProps.image.loadError === nextProps.image.loadError &&
@@ -293,8 +325,171 @@ TaskItem.displayName = "TaskItem";
 const ImagePreviewModal = memo(
   ({ previewImage, onClose, onRetryLoad }) => {
     const [copied, setCopied] = useState(false);
+    const [activeIndex, setActiveIndex] = useState(0);
+    const [failedIndexes, setFailedIndexes] = useState([]);
+
+    const sources = getTaskSources(previewImage);
+    const isGallery =
+      Boolean(previewImage) &&
+      !isVideoModel(previewImage.model) &&
+      !previewImage.error &&
+      sources.length > 1;
+
+    useEffect(() => {
+      if (!isGallery) return;
+      const handleKeyDown = (e) => {
+        if (e.key === "ArrowLeft") {
+          setActiveIndex((i) => (i - 1 + sources.length) % sources.length);
+        } else if (e.key === "ArrowRight") {
+          setActiveIndex((i) => (i + 1) % sources.length);
+        } else if (e.key === "Escape") {
+          onClose();
+        }
+      };
+      window.addEventListener("keydown", handleKeyDown);
+      return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [isGallery, sources.length, onClose]);
 
     if (!previewImage) return null;
+
+    if (isGallery) {
+      const activeSrc = sources[activeIndex];
+      const activeFailed = failedIndexes.includes(activeIndex);
+      const showPrev = () =>
+        setActiveIndex((i) => (i - 1 + sources.length) % sources.length);
+      const showNext = () => setActiveIndex((i) => (i + 1) % sources.length);
+      const markFailed = (index) =>
+        setFailedIndexes((prev) =>
+          prev.includes(index) ? prev : [...prev, index]
+        );
+
+      return (
+        <div
+          className="fixed inset-0 w-full h-full"
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 99999,
+            overflow: "hidden",
+            backgroundColor: "rgba(0, 0, 0, 0.85)",
+          }}
+          onClick={onClose}
+        >
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-4">
+            <div
+              className="flex items-center gap-3 text-sm text-white"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <span className="rounded-full bg-white/15 px-3 py-1">
+                该任务共生成 {sources.length} 张图片，当前第 {activeIndex + 1} 张
+              </span>
+              <a
+                href={activeSrc}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full bg-white/15 px-3 py-1 hover:bg-white/25"
+              >
+                新窗口打开
+              </a>
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-full bg-white/15 px-3 py-1 hover:bg-white/25"
+              >
+                关闭
+              </button>
+            </div>
+
+            <div
+              className="relative flex w-full max-w-5xl flex-1 min-h-0 items-center justify-center"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={showPrev}
+                aria-label="上一张"
+                className="absolute left-0 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70"
+              >
+                <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+
+              {activeFailed ? (
+                <div className="mx-14 max-w-lg rounded-xl bg-white p-6 text-sm leading-6 text-gray-700 shadow-2xl dark:bg-gray-800 dark:text-gray-300">
+                  <p className="mb-2 font-semibold text-amber-600 dark:text-amber-400">
+                    第 {activeIndex + 1} 张图片已生成，但当前无法加载
+                  </p>
+                  <p>
+                    可能是网络无法访问该存储域名，或链接已过期（内容有效期为 2 小时）。可以尝试在新窗口打开该链接。
+                  </p>
+                  <div className="mt-3 break-all rounded-lg border border-gray-200 p-2 font-mono text-xs text-gray-500 dark:border-gray-700 dark:text-gray-400">
+                    {activeSrc}
+                  </div>
+                </div>
+              ) : (
+                <img
+                  key={activeSrc}
+                  src={activeSrc}
+                  alt={`${previewImage.alt || "Generated Image"} ${activeIndex + 1}`}
+                  className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
+                  onError={() => markFailed(activeIndex)}
+                />
+              )}
+
+              <button
+                type="button"
+                onClick={showNext}
+                aria-label="下一张"
+                className="absolute right-0 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70"
+              >
+                <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+
+            <div
+              className="flex max-w-full gap-2 overflow-x-auto pb-1"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {sources.map((src, index) => (
+                <button
+                  key={`${src}-${index}`}
+                  type="button"
+                  onClick={() => setActiveIndex(index)}
+                  className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-md border-2 transition ${
+                    index === activeIndex
+                      ? "border-blue-500"
+                      : "border-transparent opacity-60 hover:opacity-100"
+                  }`}
+                  aria-label={`查看第 ${index + 1} 张`}
+                >
+                  {failedIndexes.includes(index) ? (
+                    <div className="flex h-full w-full items-center justify-center bg-gray-700 text-xs text-amber-300">
+                      无法加载
+                    </div>
+                  ) : (
+                    <img
+                      src={src}
+                      alt={`缩略图 ${index + 1}`}
+                      className="h-full w-full object-cover"
+                      onError={() => markFailed(index)}
+                    />
+                  )}
+                  <span className="absolute bottom-0 right-0 rounded-tl bg-black/60 px-1 text-[10px] text-white">
+                    {index + 1}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
 
     const isVideo = isVideoModel(previewImage.model);
     const isLoadFailed =
@@ -504,6 +699,8 @@ const ImagePreviewModal = memo(
     return (
       prevProps.previewImage?.id === nextProps.previewImage?.id &&
       prevProps.previewImage?.src === nextProps.previewImage?.src &&
+      getTaskSources(prevProps.previewImage).length ===
+        getTaskSources(nextProps.previewImage).length &&
       prevProps.previewImage?.error === nextProps.previewImage?.error &&
       prevProps.previewImage?.loadError === nextProps.previewImage?.loadError &&
       prevProps.previewImage?.failureReason ===
@@ -603,6 +800,7 @@ const Tasks = ({ tasks, setTasks }) => {
     return tasksToPrep.map((task) => ({
       id: task.id,
       src: task.src,
+      srcs: task.srcs,
       alt: task.alt,
       model: task.model, // 保存模型信息以便判断是视频还是图片
       // 只保留必要的数据，不存储临时状态
@@ -901,9 +1099,17 @@ const Tasks = ({ tasks, setTasks }) => {
 
     try {
       const zip = new JSZip();
-      const selectedImagesData = images.filter((img) =>
-        selectedImages.includes(img.id)
-      );
+      const selectedImagesData = images
+        .filter((img) => selectedImages.includes(img.id))
+        .flatMap((img) => {
+          const sources = getTaskSources(img);
+          if (sources.length <= 1) return [img];
+          return sources.map((src, i) => ({
+            ...img,
+            src,
+            alt: `${img.alt || `image-${img.id}`}-${i + 1}`,
+          }));
+        });
 
       let completedDownloads = 0;
       const downloadPromises = selectedImagesData.map(async (image, index) => {
@@ -1183,6 +1389,7 @@ const Tasks = ({ tasks, setTasks }) => {
         previewImage &&
         createPortal(
           <ImagePreviewModal
+            key={previewImage.id}
             previewImage={previewImage}
             onClose={closePreview}
             onRetryLoad={retryImageLoad}

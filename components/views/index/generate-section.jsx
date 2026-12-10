@@ -292,6 +292,7 @@ const GenerateSection = () => {
         drawData.model !== "nano-banana-pro-4k-vip" &&
         drawData.model !== "nano-banana-2" &&
         drawData.model !== "nano-banana-2.1" &&
+        drawData.model !== "nano-banana-3" &&
         drawData.model !== "nano-banana-2-cl" &&
         drawData.model !== "nano-banana-2-2k-cl" &&
         drawData.model !== "nano-banana-2-4k-cl"
@@ -437,13 +438,14 @@ const GenerateSection = () => {
         continue;
       }
       if (data.status === "succeeded") {
-        let resultUrl = "";
-        if (data.results && data.results.length > 0) {
-          resultUrl = getCNZUrl(data.results[0].url);
+        let resultUrls = [];
+        if (Array.isArray(data.results) && data.results.length > 0) {
+          resultUrls = data.results
+            .map((item) => item?.url)
+            .filter(Boolean)
+            .map(getCNZUrl);
         } else if (data.url) {
-          resultUrl = getCNZUrl(data.url);
-        } else {
-          resultUrl = "";
+          resultUrls = [getCNZUrl(data.url)];
         }
         setTasks((prev) =>
           prev.map((task) => {
@@ -452,7 +454,8 @@ const GenerateSection = () => {
                 ...task,
                 progress: data.progress,
                 finish: true,
-                src: resultUrl,
+                src: resultUrls[0] || "",
+                srcs: resultUrls,
               };
             }
             return task;

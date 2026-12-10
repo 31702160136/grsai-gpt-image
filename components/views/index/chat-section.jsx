@@ -287,6 +287,7 @@ MODEL_SIZE_MAP["gpt-image-2.6"] = MODEL_SIZE_MAP["gpt-image-2.5"];
 MODEL_SIZE_MAP["gpt-image-2.6-flare"] = MODEL_SIZE_MAP["gpt-image-2.5-flare"];
 MODEL_SIZE_MAP["gpt-image-2.6-sunburst"] = MODEL_SIZE_MAP["gpt-image-2.5-sunburst"];
 MODEL_SIZE_MAP["nano-banana-2.1"] = MODEL_SIZE_MAP["nano-banana-2"];
+MODEL_SIZE_MAP["nano-banana-3"] = MODEL_SIZE_MAP["nano-banana-2.1"];
 
 const IMAGE_SIZE_MODELS = [
   "nano-banana-pro",
@@ -296,6 +297,7 @@ const IMAGE_SIZE_MODELS = [
   "nano-banana-pro-4k-vip",
   "nano-banana-2",
   "nano-banana-2.1",
+  "nano-banana-3",
   "nano-banana-2-cl",
   "nano-banana-2-2k-cl",
   "nano-banana-2-4k-cl",
@@ -1083,6 +1085,11 @@ const Home = ({
               <SelectItem value="nano-banana-2.1">
                 <div className="flex items-center gap-2">
                   <span>nano-banana-2.1</span>
+                </div>
+              </SelectItem>
+              <SelectItem value="nano-banana-3">
+                <div className="flex items-center gap-2">
+                  <span>nano-banana-3</span>
                 </div>
               </SelectItem>
               <SelectItem value="nano-banana-2-cl">
