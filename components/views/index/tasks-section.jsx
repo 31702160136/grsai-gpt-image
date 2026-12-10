@@ -403,13 +403,13 @@ const ImagePreviewModal = memo(
               </button>
             </div>
 
-            <div
-              className="relative flex w-full max-w-5xl flex-1 min-h-0 items-center justify-center"
-              onClick={(e) => e.stopPropagation()}
-            >
+            <div className="relative flex w-full max-w-5xl flex-1 min-h-0 items-center justify-center">
               <button
                 type="button"
-                onClick={showPrev}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showPrev();
+                }}
                 aria-label="上一张"
                 className="absolute left-0 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70"
               >
@@ -419,7 +419,10 @@ const ImagePreviewModal = memo(
               </button>
 
               {activeFailed ? (
-                <div className="mx-14 max-w-lg rounded-xl bg-white p-6 text-sm leading-6 text-gray-700 shadow-2xl dark:bg-gray-800 dark:text-gray-300">
+                <div
+                  className="mx-14 max-w-lg rounded-xl bg-white p-6 text-sm leading-6 text-gray-700 shadow-2xl dark:bg-gray-800 dark:text-gray-300"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <p className="mb-2 font-semibold text-amber-600 dark:text-amber-400">
                     第 {activeIndex + 1} 张图片已生成，但当前无法加载
                   </p>
@@ -436,13 +439,17 @@ const ImagePreviewModal = memo(
                   src={activeSrc}
                   alt={`${previewImage.alt || "Generated Image"} ${activeIndex + 1}`}
                   className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
+                  onClick={(e) => e.stopPropagation()}
                   onError={() => markFailed(activeIndex)}
                 />
               )}
 
               <button
                 type="button"
-                onClick={showNext}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  showNext();
+                }}
                 aria-label="下一张"
                 className="absolute right-0 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70"
               >
@@ -549,12 +556,12 @@ const ImagePreviewModal = memo(
         onClick={onClose}
       >
         <div className="absolute inset-0 flex items-center justify-center">
-          <div
-            className="relative w-full max-w-4xl px-4"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="relative flex w-full max-w-4xl justify-center px-4">
             {isLoadFailed ? (
-              <div className="mx-auto w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl dark:bg-gray-800">
+              <div
+                className="mx-auto w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl dark:bg-gray-800"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <div className="mb-4 flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400">
                     <svg
@@ -628,7 +635,10 @@ const ImagePreviewModal = memo(
                 </div>
               </div>
             ) : isFailure ? (
-              <div className="mx-auto w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl dark:bg-gray-800">
+              <div
+                className="mx-auto w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl dark:bg-gray-800"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <div className="mb-4 flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-500 dark:bg-red-950/50 dark:text-red-400">
                     <svg
@@ -677,6 +687,7 @@ const ImagePreviewModal = memo(
                 playsInline
                 muted={false}
                 onLoadedData={handleVideoLoad}
+                onClick={(e) => e.stopPropagation()}
                 className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl"
               >
                 您的浏览器不支持视频播放
