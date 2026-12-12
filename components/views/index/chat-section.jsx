@@ -18,22 +18,29 @@ const MINIMAX_H3_MODEL = "minimax-h3";
 const AGNES_VIDEO_MODEL = "agnes-video-2.5";
 const AGNES_VIDEO_FLASH_MODEL = "agnes-video-2.5-flash";
 const WAN_VIDEO_MODEL = "wan-3.0";
+const HAPPYWAN_VIDEO_MODEL = "happywan";
 const VIDEO_MODELS = [
   MINIMAX_H3_MODEL,
   AGNES_VIDEO_MODEL,
   AGNES_VIDEO_FLASH_MODEL,
   WAN_VIDEO_MODEL,
+  HAPPYWAN_VIDEO_MODEL,
 ];
 const AGNES_VIDEO_MODELS = [
   AGNES_VIDEO_MODEL,
   AGNES_VIDEO_FLASH_MODEL,
   WAN_VIDEO_MODEL,
+  HAPPYWAN_VIDEO_MODEL,
 ];
 const FRAME_VIDEO_MODELS = [MINIMAX_H3_MODEL, ...AGNES_VIDEO_MODELS];
 const SHOW_MINIMAX_H3_MODEL = true;
 const SHOW_AGNES_VIDEO_MODELS = true;
 const SHOW_AGNES_VIDEO_FLASH_MODEL = false;
-const REFERENCE_VIDEO_MODELS = [AGNES_VIDEO_MODEL, WAN_VIDEO_MODEL];
+const REFERENCE_VIDEO_MODELS = [
+  AGNES_VIDEO_MODEL,
+  WAN_VIDEO_MODEL,
+  HAPPYWAN_VIDEO_MODEL,
+];
 const REFERENCE_VIDEO_OPTION_MODELS = [AGNES_VIDEO_MODEL];
 const MAX_REFERENCE_VIDEOS = 5;
 const normalizeReferenceVideo = (model, video) =>
@@ -50,13 +57,16 @@ const VIDEO_RESOLUTION_MAP = {
   [AGNES_VIDEO_MODEL]: ["720p", "1080p", "2K"],
   [AGNES_VIDEO_FLASH_MODEL]: ["720p"],
   [WAN_VIDEO_MODEL]: ["480p", "720p", "1080p"],
+  [HAPPYWAN_VIDEO_MODEL]: ["480p", "720p", "1080p"],
 };
 const VIDEO_MAX_DURATION_MAP = {
   [AGNES_VIDEO_MODEL]: 12,
   [WAN_VIDEO_MODEL]: 30,
+  [HAPPYWAN_VIDEO_MODEL]: 45,
 };
 const VIDEO_MIN_DURATION_MAP = {
   [WAN_VIDEO_MODEL]: 2,
+  [HAPPYWAN_VIDEO_MODEL]: 2,
 };
 const getMaxVideoDuration = (model, resolution) => {
   if (VIDEO_MAX_DURATION_MAP[model]) return VIDEO_MAX_DURATION_MAP[model];
@@ -278,6 +288,7 @@ const MODEL_SIZE_MAP = {
   [AGNES_VIDEO_MODEL]: AGNES_ASPECT_RATIOS,
   [AGNES_VIDEO_FLASH_MODEL]: AGNES_ASPECT_RATIOS,
   [WAN_VIDEO_MODEL]: AGNES_ASPECT_RATIOS,
+  [HAPPYWAN_VIDEO_MODEL]: AGNES_ASPECT_RATIOS,
 };
 
 MODEL_SIZE_MAP["gpt-image-2.5"] = MODEL_SIZE_MAP["gpt-image-2"];
@@ -1131,6 +1142,11 @@ const Home = ({
                   <SelectItem value={WAN_VIDEO_MODEL}>
                     <div className="flex items-center gap-2">
                       <span>wan-3.0（视频）</span>
+                    </div>
+                  </SelectItem>
+                  <SelectItem value={HAPPYWAN_VIDEO_MODEL}>
+                    <div className="flex items-center gap-2">
+                      <span>happywan（视频）</span>
                     </div>
                   </SelectItem>
                 </>

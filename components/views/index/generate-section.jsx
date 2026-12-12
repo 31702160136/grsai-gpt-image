@@ -16,17 +16,20 @@ const VIDEO_MODELS = [
   "agnes-video-2.5",
   "agnes-video-2.5-flash",
   "wan-3.0",
+  "happywan",
 ];
 const AGNES_VIDEO_MODEL = "agnes-video-2.5";
 const WAN_VIDEO_MODEL = "wan-3.0";
+const HAPPYWAN_VIDEO_MODEL = "happywan";
+const WAN_VIDEO_MODELS = [WAN_VIDEO_MODEL, HAPPYWAN_VIDEO_MODEL];
 const AGNES_VIDEO_MODELS = [
   AGNES_VIDEO_MODEL,
   "agnes-video-2.5-flash",
-  WAN_VIDEO_MODEL,
+  ...WAN_VIDEO_MODELS,
 ];
 const FRAME_VIDEO_MODELS = [MINIMAX_H3_MODEL, ...AGNES_VIDEO_MODELS];
 const MAX_SEED = 2147483647;
-const REFERENCE_VIDEO_MODELS = [AGNES_VIDEO_MODEL, WAN_VIDEO_MODEL];
+const REFERENCE_VIDEO_MODELS = [AGNES_VIDEO_MODEL, ...WAN_VIDEO_MODELS];
 const MAX_REFERENCE_VIDEOS = 5;
 
 const isNanoBananaModel = (model) =>
@@ -178,9 +181,10 @@ const GenerateSection = () => {
         if (!drawData.prompt.trim()) {
           throw new Error(`${drawData.model} 必须填写提示词`);
         }
-        const isWanVideo = drawData.model === WAN_VIDEO_MODEL;
+        const isWanVideo = WAN_VIDEO_MODELS.includes(drawData.model);
         const minDuration = isWanVideo ? 2 : 1;
-        const maxDuration = isWanVideo ? 30 : 15;
+        const maxDuration =
+          drawData.model === HAPPYWAN_VIDEO_MODEL ? 45 : isWanVideo ? 30 : 15;
         if (
           !Number.isInteger(Number(drawData.duration)) ||
           Number(drawData.duration) < minDuration ||
