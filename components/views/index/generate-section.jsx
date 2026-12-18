@@ -139,7 +139,14 @@ const GenerateSection = () => {
       alert("最多只能上传3个音频");
       return;
     }
-    if (files.some((file) => !file.type.startsWith("audio/"))) {
+    const isWavFile = (file) =>
+      /\.wav$/i.test(file.name) ||
+      ["audio/wav", "audio/x-wav", "audio/wave", "audio/vnd.wave"].includes(
+        file.type
+      );
+    if (
+      files.some((file) => !file.type.startsWith("audio/") && !isWavFile(file))
+    ) {
       alert("请选择有效的音频文件");
       return;
     }
@@ -147,9 +154,13 @@ const GenerateSection = () => {
     files.forEach((file) => {
       const reader = new FileReader();
       reader.onload = (event) => {
+        let dataUrl = event.target.result;
+        if (isWavFile(file)) {
+          dataUrl = dataUrl.replace(/^data:[^;]*;/, "data:audio/wav;");
+        }
         setDrawData((prev) => {
           if (prev.audios.length >= 3) return prev;
-          return { ...prev, audios: [...prev.audios, event.target.result] };
+          return { ...prev, audios: [...prev.audios, dataUrl] };
         });
       };
       reader.onerror = () => alert(`读取音频 ${file.name} 失败`);

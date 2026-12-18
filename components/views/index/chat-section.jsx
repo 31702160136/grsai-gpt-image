@@ -1627,7 +1627,7 @@ const Home = ({
               <div className="flex flex-col sm:flex-row gap-2">
                 <Input
                   type="file"
-                  accept="audio/*"
+                  accept="audio/*,.wav,audio/wav,audio/x-wav"
                   multiple
                   disabled={drawData.audios.length >= 3}
                   onChange={(event) => {
@@ -1670,7 +1670,7 @@ const Home = ({
                 </Button>
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
-                支持 Base64 文件或 URL，最多 3 个音频
+                支持 MP3、WAV 等格式的 Base64 文件或 URL，最多 3 个音频
               </p>
             </div>
           </>
