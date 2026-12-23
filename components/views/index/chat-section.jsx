@@ -336,9 +336,9 @@ const MODEL_QUALITY_MAP = {
   "gpt-image-2.6": ["auto"],
   "gpt-image-2-vip": ["auto","low", "medium", "high"],
   "gpt-image-2.5-sunburst": ["auto","low", "medium", "high", "xhigh", "max"],
-  "gpt-image-2.5-flare": ["auto","low", "medium", "high"],
+  "gpt-image-2.5-flare": ["auto","low", "medium", "high", "xhigh", "max"],
   "gpt-image-2.6-sunburst": ["auto","low", "medium", "high", "xhigh", "max"],
-  "gpt-image-2.6-flare": ["auto","low", "medium", "high"],
+  "gpt-image-2.6-flare": ["auto","low", "medium", "high", "xhigh", "max"],
 };
 
 const getAvailableQualities = (model) => MODEL_QUALITY_MAP[model] || [];
